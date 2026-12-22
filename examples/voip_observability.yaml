@@ -1,4 +1,6 @@
-# Copie estes itens para automations.yaml ou um de cada vez para o editor YAML.
+# Lista para automations.yaml. No editor de uma automação, remova o hífen inicial.
+# VoIP Stack 2026.12.0: a oferta ao ramal basta, mesmo com atendimento imediato.
+# Use a conta do morador em destination se quiser acompanhar esse ramal específico.
 # Use o ID da entrada do terminal, os nomes do VoIP Stack e as entidades locais.
 - id: hikvision_registrar_etapa_sip
   alias: Registrar etapas da chamada do portão
@@ -13,6 +15,7 @@
       options:
         caller: Portao social
         destination: Telefone do morador
+    # A integração ignora encerramentos com outro Call-ID.
     - trigger: voip_stack.call_ended
       id: ended
   actions:
@@ -24,7 +27,7 @@
   mode: queued
 
 - id: hikvision_alertar_chamada_sip_ausente
-  alias: Alertar quando a campainha toca sem chamada SIP
+  alias: Alertar quando falta o registro da oferta SIP
   triggers:
     - trigger: state
       entity_id: binary_sensor.portao_social_campainha_tocando
@@ -39,6 +42,8 @@
       value_template: "{{ not wait.completed }}"
     - action: notify.mobile_app_seu_celular
       data:
-        title: Campainha sem chamada SIP
-        message: A campainha do portão tocou e a chamada não chegou ao ramal do morador.
+        title: Campainha sem registro de oferta SIP
+        message: >-
+          A campainha tocou, mas o Home Assistant não registrou uma oferta de
+          chamada ao destino configurado. Confira o VoIP Stack e a automação.
   mode: restart

@@ -1545,6 +1545,32 @@ def test_sip_stage_requires_the_same_call_and_does_not_export_its_id() -> None:
     assert "new-call" not in str(api.observations.diagnostics)
 
 
+def test_sip_immediate_answer_then_unanswered_call(monkeypatch) -> None:
+    api = _api()
+    updates = []
+    monkeypatch.setattr(
+        api, "_notify", lambda: updates.append(api.observations.sip_call)
+    )
+
+    # An auto-answer account can connect without a ringing indication.
+    api.report_sip_call("auto", "received")
+    api.report_sip_call("auto", "connected")
+    api.report_sip_call("auto", "connected")
+    api.report_sip_call("auto", "ended")
+    assert [update["stage"] for update in updates] == ["received", "connected", "ended"]
+    assert updates[2]["received_at"] == updates[0]["received_at"]
+    assert updates[2]["connected_at"] == updates[1]["connected_at"]
+    assert updates[2]["ended_at"]
+
+    api.report_sip_call("missed", "received")
+    api.report_sip_call("auto", "ended")
+    api.report_sip_call("missed", "ended")
+    assert [update["stage"] for update in updates[3:]] == ["received", "ended"]
+    assert set(updates[3]) == {"stage", "received_at"}
+    assert set(updates[4]) == {"stage", "received_at", "ended_at"}
+    assert updates[4]["received_at"] == updates[3]["received_at"]
+
+
 def test_call_signal_is_not_overwritten_by_an_in_flight_poll() -> None:
     api = _api()
     started = API_MODULE.time.monotonic()

@@ -270,13 +270,32 @@ etapa fica disponível para automações. Uma etapa `connected` confirma a chama
 servidor. Para confirmar a mídia, teste voz nos dois sentidos ou consulte as
 métricas RTP/RTCP do servidor quando disponíveis.
 
-O [exemplo de automações SIP](examples/voip_observability.yaml) usa os gatilhos
-do VoIP Stack para preencher esse sensor e avisar quando a campainha toca sem
-uma chamada correspondente chegar ao ramal do morador. Configure o remetente e o
-destino no exemplo para identificar a chamada do portão. Para obter o ID da
-entrada, selecione o terminal na ação **Registrar etapa da chamada SIP** e
-alterne o editor da ação para YAML. Para texto falado no interfone, veja a
-configuração do contato **Recado de entrega** abaixo.
+O [exemplo de automações SIP](examples/voip_observability.yaml) acompanha uma
+chamada direta do portão para o morador. No [VoIP Stack 2026.12.0](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.0),
+`call_received` ocorre assim que a central oferece a chamada à conta de destino,
+mesmo que o telefone atenda imediatamente, sem enviar `180 Ringing`. Filtrar
+pela conta do morador acompanha a oferta a esse ramal. Filtrar pelo grupo
+acompanha a oferta ao grupo, sem confirmar que um membro específico a recebeu.
+
+Ajuste `caller` e `destination` nos dois primeiros gatilhos. Para obter
+`config_entry_id`, selecione o terminal na ação **Registrar etapa da chamada SIP**
+e alterne o editor para YAML. O sensor acompanha a última chamada recebida.
+A integração só aceita conexão e encerramento com o mesmo Call-ID e mantém
+esse identificador fora dos atributos e diagnósticos do sensor.
+
+**Como verificar no Home Assistant**
+
+1. Toque a campainha, atenda e desligue. Nos rastros da automação, confira
+   `received`, `connected` e `ended` com o mesmo `trigger.call.call_id`.
+2. Repita com atendimento automático. Mesmo que o sensor mude rapidamente
+   para `ended`, confira os atributos `received_at`, `connected_at` e `ended_at`.
+3. Deixe outra chamada terminar sem atendimento ou desvio. Confira
+   `received_at` e `ended_at`, sem `connected_at` da chamada anterior.
+
+O alerta procura uma oferta registrada de 5 segundos antes até 10 segundos
+depois do toque. Se disparar, confira também os filtros e os rastros da
+automação. Essa correlação usa horários, pois o toque ISAPI não fornece
+o Call-ID ao exemplo.
 
 ## Automação de exemplo
 
@@ -369,7 +388,7 @@ Use o botão enquanto o telefone toca. O contato atende, transmite a frase e
 encerra a chamada. Para conversar pessoalmente, use **Atender** no cartão do
 telefone. Para liberar a entrada, pressione **Abrir portão**. Um sensor
 magnético na folha do portão permite acompanhar a abertura física.
-[Guia de chamadas e recados do VoIP Stack](https://github.com/n-IA-hane/esphome-intercom/blob/v2026.11.0/docs/AUTOMATION_DIALPLAN.md)
+[Guia de chamadas e recados do VoIP Stack](https://github.com/n-IA-hane/esphome-intercom/blob/v2026.12.0/docs/AUTOMATION_DIALPLAN.md)
 
 ### Alertas de violação e perda de conexão
 

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Clarify VoIP Stack 2026.12 call offers and alert wording in the SIP example.
+  Document how to verify immediate answers and unanswered calls (#1).
+
 ## [0.1.18] - 2026-11-20
 
 ### Added
