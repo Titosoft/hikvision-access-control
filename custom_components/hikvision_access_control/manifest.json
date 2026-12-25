@@ -1,6 +1,10 @@
 {
   "domain": "hikvision_access_control",
   "name": "Hikvision Access Control",
+  "categories": [
+    "security_safety.locks_access",
+    "security_safety.doorbells_intercoms"
+  ],
   "codeowners": [
     "@Titosoft"
   ],
